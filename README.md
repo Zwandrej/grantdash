@@ -110,3 +110,36 @@ Environment variables:
 Notes:
 - The EU source uses the same `api.tech.ec.europa.eu/search-api` endpoint that powers the Funding & Tenders Portal search (multipart/form-data). It is not an officially documented public API and may change.
 - FFG currently does not advertise a public API for open calls; this project parses the public HTML pages.
+
+## Contributing / maintenance checklist
+
+For student assistants and future maintainers.
+
+### Daily workflow
+- Create a feature branch: `git checkout -b <topic>`
+- Make changes, keep them small and source-scoped.
+- Quick sanity checks:
+  - `PYTHONPYCACHEPREFIX=/private/tmp/grantdash-pycache python3 -m py_compile app.py grantdash/server.py`
+  - Start server: `python3 app.py serve` and smoke test:
+    - **Update database** (1–2 sources)
+    - **Search** (keyword + filter)
+    - **Find matches** (if AI is configured)
+- Commit + push:
+  - `git add -A && git commit -m "<message>" && git push`
+
+### Adding a new source safely
+1) Implement in `grantdash/sources/<source>.py` with a `fetch_<source>_calls(...)` function.
+2) Wire into `grantdash/refresh.py` (`_fetch_source_calls`).
+3) Add UI checkbox in `static/index.html` + `static/app.js`.
+4) Document it in `docs/SOURCES.md`.
+5) Run a refresh for that one source and verify:
+   - non-zero results
+   - stable IDs (`<source>:<url-or-key>`)
+   - deadlines/status parse as expected
+
+### Release / handover
+- Update user-facing copy in `static/index.html` if UX changes.
+- Update docs when behavior changes:
+  - `docs/HANDOVER.md` for workflows
+  - `docs/SOURCES.md` for ingest changes/known limitations
+  - `docs/AI_MATCHING.md` for provider/model config
