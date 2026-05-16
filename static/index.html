@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GrantDash</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="brand">GrantDash</div>
+        <div class="subtitle">Funding calls dashboard (AT/EU): FFG • FWF • VW Stiftung • Thyssen • EU</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="heroTop">
+          <h1 class="heroTitle">Find relevant funding calls — fast</h1>
+          <p class="heroLead">
+            Refresh the local cache for selected funders, search calls, and (optionally) match calls against pasted CV text.
+          </p>
+        </div>
+        <div class="heroGrid">
+          <div class="heroCard">
+            <div class="heroCardTitle">Quick start</div>
+            <ol class="heroSteps">
+              <li>Select sources → click <strong>Update database</strong>.</li>
+              <li>Use <strong>Search</strong> to filter calls.</li>
+              <li>Paste CV text → click <strong>Find matches</strong>.</li>
+            </ol>
+          </div>
+          <div class="heroCard">
+            <div class="heroCardTitle">Privacy</div>
+            <ul class="heroBullets">
+              <li>Cache is stored locally in <code>./data/grants.db</code>.</li>
+              <li>CV text is only sent when you click <strong>Find matches</strong> (to Ollama locally or OpenAI if selected).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <label class="label" for="q">Keyword search</label>
+          <input id="q" class="input" placeholder="e.g., digital health, AI, quantum, climate adaptation" />
+          <button id="searchBtn" class="btn">Search</button>
+        </div>
+        <div class="row row2">
+          <div class="filters">
+            <label class="check">
+              <input type="checkbox" id="srcFFG" checked />
+              <span>FFG</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="srcEU" checked />
+              <span>EU</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="srcFWF" />
+              <span>FWF</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="srcVW" />
+              <span>VW Stiftung</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="srcThyssen" />
+              <span>Thyssen</span>
+            </label>
+            <label class="select">
+              <span>Status</span>
+              <select id="status">
+                <option value="">Any</option>
+                <option value="open">Open</option>
+                <option value="forthcoming">Forthcoming</option>
+              </select>
+            </label>
+            <label class="select">
+              <span>Per page</span>
+              <select id="pageSize">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <label class="select">
+              <span>Refresh depth</span>
+              <select id="refreshPages">
+                <option value="3" selected>3 pages</option>
+                <option value="10">10 pages</option>
+                <option value="0">All pages</option>
+              </select>
+            </label>
+            <button id="refreshBtn" class="btn btnSecondary">Update database</button>
+          </div>
+          <div class="meta">
+            <span id="count">0 results</span>
+          </div>
+        </div>
+        <div id="refreshStatus" class="refreshStatus" style="display: none"></div>
+      </section>
+
+      <section class="panel">
+        <div class="rowCv">
+          <label class="label" for="cv">CV / publications</label>
+          <textarea
+            id="cv"
+            class="textarea"
+            rows="8"
+            placeholder="Paste CV text (keywords, methods, topics, publications). Use Find matches to rank calls for relevance."
+          ></textarea>
+        </div>
+        <div class="cvActions">
+          <label class="select">
+            <span>AI</span>
+            <select id="aiProvider">
+              <option value="" selected>Auto</option>
+              <option value="ollama">Ollama (local)</option>
+              <option value="openai">OpenAI (cloud)</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="explain" checked />
+            <span>Explain matches (slower)</span>
+          </label>
+          <button id="matchBtn" class="btn">Find matches</button>
+        </div>
+        <div id="matchStatus" class="meta" style="margin-top: 10px; display: none"></div>
+      </section>
+
+      <section class="results">
+        <div class="actions">
+          <button id="loadMoreBtn" class="btn btnSecondary" style="display: none">Load more</button>
+        </div>
+        <div id="results" class="cards"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div>
+          Tip: you can also refresh from Terminal via <code>python3 app.py refresh</code> (repeat <code>--source</code> to target specific funders).
+        </div>
+      </div>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
